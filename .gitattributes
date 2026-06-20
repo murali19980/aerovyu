@@ -1,0 +1,28 @@
+# Force LF line endings in the repository for cross-platform consistency
+* text=auto eol=lf
+
+# Python source
+*.py text eol=lf
+
+# Web assets
+*.html text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+
+# Docs & config
+*.md   text eol=lf
+*.txt  text eol=lf
+*.yaml text eol=lf
+*.yml  text eol=lf
+*.json text eol=lf
+*.env.example text eol=lf
+
+# Binary files — no line-ending conversion
+*.png  binary
+*.jpg  binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.enc  binary
+*.key  binary
+*.pem  binary

@@ -1,0 +1,127 @@
+# ════════════════════════════════════════
+#  AeroVyu — .gitignore
+# ════════════════════════════════════════
+
+# ── Secrets & Keys (NEVER commit these) ──────────────────────────
+config/.env
+config/.env.local
+config/.env.*.local
+keys/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# ── Runtime data (local only) ─────────────────────────────────────
+data_lake/
+data/
+quarantine/
+logs/
+staging/
+output/
+newsletters/
+scratch/
+wiki/
+benchmarks/
+
+# ── Python bytecode ───────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyd
+
+# ── Distribution / packaging ──────────────────────────────────────
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ── Virtual environments ──────────────────────────────────────────
+venv/
+.venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# ── Testing & Coverage ────────────────────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# ── Type checking ─────────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.pyre/
+
+# ── IDEs & Editors ────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Jupyter Notebooks ─────────────────────────────────────────────
+.ipynb_checkpoints
+*.ipynb
+
+# ── Docs build output ─────────────────────────────────────────────
+docs/_build/
+site/
+
+# ── OS generated files ────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+
+# ── Ollama / model weights (too large for git) ────────────────────
+*.gguf
+*.ggml
+*.bin
+models/
+
+# ── SQLite databases (runtime state) ──────────────────────────────
+*.db
+*.db-shm
+*.db-wal
+
+# ── Temporary files ───────────────────────────────────────────────
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# ── Encrypted backup archives ─────────────────────────────────────
+*.enc
+backups/

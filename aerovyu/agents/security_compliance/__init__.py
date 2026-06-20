@@ -1,0 +1,1 @@
+"""Security and Compliance Guild agents enforcing license audits, clean-room syntax synthesizers, vulnerability patching, cryptographic data lakes, injection guarding, and automated safe-list reviewer gates."""

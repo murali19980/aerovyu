@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AeroVyu — Sovereign multi-agent system internal dashboard. Offline, localhost-only.">
+    <title>AeroVyu Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- ══════════════════════════════════════════
+         SIDEBAR
+    ══════════════════════════════════════════ -->
+    <aside class="sidebar" role="navigation" aria-label="Main navigation">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo" aria-hidden="true">A</div>
+            <div class="brand-name">AeroVyu</div>
+            <div class="brand-sub">Internal Dashboard</div>
+        </div>
+
+        <!-- Agent list in sidebar -->
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">
+                Agents <span class="agent-count-badge" id="agent-count">0</span>
+            </div>
+            <div class="agent-list" id="agent-list" role="list">
+                <!-- Populated by script.js -->
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" role="menubar">
+            <button class="nav-btn active" data-section="chat" role="menuitem" id="nav-chat">
+                <span class="nav-icon" aria-hidden="true">💬</span>
+                Chat
+            </button>
+            <button class="nav-btn" data-section="agents" role="menuitem" id="nav-agents">
+                <span class="nav-icon" aria-hidden="true">🤖</span>
+                Agents
+            </button>
+            <button class="nav-btn" data-section="voice" role="menuitem" id="nav-voice">
+                <span class="nav-icon" aria-hidden="true">🎙️</span>
+                Voice Notes
+            </button>
+            <button class="nav-btn" data-section="system" role="menuitem" id="nav-system">
+                <span class="nav-icon" aria-hidden="true">📊</span>
+                System
+            </button>
+            <button class="nav-btn" data-section="settings" role="menuitem" id="nav-settings">
+                <span class="nav-icon" aria-hidden="true">⚙️</span>
+                Settings
+            </button>
+        </nav>
+
+        <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; padding: 1rem 1.5rem;">
+            <div class="status-badge" id="sys-badge" style="margin-bottom: 0.25rem;">
+                <div class="status-dot"></div>
+                <span id="sys-badge-label">System Healthy</span>
+            </div>
+            <div id="feed-health-badge" style="display: none; background: rgba(249,115,22,0.15); border: 1px solid #f97316; color: #f97316; padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700; cursor: pointer; align-items: center; gap: 0.35rem;">
+                ⚠️ Feed Health: <span id="broken-feed-count">0</span> Broken
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- ══════════════════════════════════════════
+         MAIN PANEL
+    ══════════════════════════════════════════ -->
+    <main class="main-panel">
+
+        <!-- Dynamic header -->
+        <div class="panel-header">
+            <div>
+                <h1 class="panel-title" id="panel-title">Chat</h1>
+                <div class="panel-subtitle" id="panel-sub">Multi-agent pipeline interface</div>
+            </div>
+            <div class="clock" id="clock" aria-live="polite">--:--:--</div>
+        </div>
+
+        <!-- ────────────────────────────────────
+             SECTION: CHAT
+        ──────────────────────────────────── -->
+        <section class="section active" id="section-chat" aria-label="Chat">
+
+            <div class="chat-area" id="chat-scroll" role="log" aria-live="polite">
+                <!-- Welcome message -->
+                <div class="msg-row bot">
+                    <div class="msg-content">
+                        <div class="msg-bubble">
+                            నమస్కారం! Welcome to AeroVyu.<br><br>
+                            I'm your sovereign multi-agent system. Ask me to scrape websites, translate content, analyse documents, generate reports, review code, or run any pipeline the guilds support.<br><br>
+                            Type a command below to begin.
+                        </div>
+                        <div class="msg-ts" aria-label="Timestamp">System</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-bar">
+                <div class="chat-input-wrap">
+                    <textarea
+                        class="chat-input"
+                        id="chat-input"
+                        placeholder="e.g. Scrape example.com, translate to Telugu and build a report…"
+                        rows="1"
+                        aria-label="Chat input"
+                        autocomplete="off"></textarea>
+                </div>
+                <button class="btn-chat-action btn-clear" id="btn-clear" title="Clear chat" aria-label="Clear chat">🗑</button>
+                <button class="btn-chat-action btn-send" id="btn-send" aria-label="Send message">Send</button>
+            </div>
+
+        </section>
+
+        <!-- ────────────────────────────────────
+             SECTION: AGENTS
+        ──────────────────────────────────── -->
+        <section class="section" id="section-agents" aria-label="Agents">
+            <div class="scroll-area">
+                <div class="agents-grid" id="agents-grid" role="list">
+                    <!-- Populated by script.js -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ────────────────────────────────────
+             SECTION: VOICE NOTES
+        ──────────────────────────────────── -->
+        <section class="section" id="section-voice" aria-label="Voice Notes">
+            <div class="scroll-area">
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <div>
+                        <div style="font-size: 1.1rem; font-weight: 600; color: #f3f4f6;">🎙️ Voice Notes Archive</div>
+                        <div style="font-size: 0.8rem; color: #9ca3af; margin-top: 0.25rem;">Auto-cleaned after <span id="voice-retention-days">30</span> days · <span id="voice-notes-count">0</span> files stored</div>
+                    </div>
+                    <button id="btn-refresh-voice" style="background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); padding: 0.4rem 1rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;" onclick="loadVoiceNotes()">↻ Refresh</button>
+                </div>
+
+                <div id="voice-notes-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div style="color: #9ca3af; text-align: center; padding: 2rem;">Loading voice notes...</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ────────────────────────────────────
+             SECTION: SYSTEM
+        ──────────────────────────────────── -->
+        <section class="section" id="section-system" aria-label="System">
+            <div class="scroll-area">
+
+                <!-- Health indicator -->
+                <div class="health-indicator healthy" id="system-health">
+                    <div class="health-orb" id="health-orb">✅</div>
+                    <div>
+                        <div class="health-label" id="health-label">System Healthy</div>
+                        <div class="health-sub" id="health-sub">All agents operational</div>
+                    </div>
+                </div>
+
+                <!-- Stats grid -->
+                <div class="sys-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Agents</div>
+                        <div class="stat-value" id="stat-total-agents">0</div>
+                        <div class="stat-sub">Registered on bus</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Online</div>
+                        <div class="stat-value" id="stat-online-agents">0</div>
+                        <div class="stat-sub">Active & responding</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Capabilities</div>
+                        <div class="stat-value" id="stat-total-caps">0</div>
+                        <div class="stat-sub">Unique registered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Uptime</div>
+                        <div class="stat-value" id="stat-uptime">0s</div>
+                        <div class="stat-sub">Since page load</div>
+                    </div>
+                </div>
+
+                <!-- Backup health widget -->
+                <div id="backup-health-card" style="background: rgba(17,24,39,0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem;">
+                    <div style="font-size: 0.75rem; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem;">💾 Backup Health</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; font-size: 0.85rem;">
+                        <div><span style="color: #9ca3af;">Last Backup:</span> <span id="bh-last" style="color: #f3f4f6;">Loading...</span></div>
+                        <div><span style="color: #9ca3af;">Count:</span> <span id="bh-count" style="color: #f3f4f6;">—</span></div>
+                        <div><span style="color: #9ca3af;">Total Size:</span> <span id="bh-size" style="color: #f3f4f6;">—</span></div>
+                        <div><span style="color: #9ca3af;">Free Space:</span> <span id="bh-free" style="color: #f3f4f6;">—</span></div>
+                    </div>
+                </div>
+
+                <!-- Event log -->
+                <div class="log-section-title">Recent Events (last 20)</div>
+                <div class="log-table" id="log-list" role="log">
+                    <!-- Populated by script.js -->
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ────────────────────────────────────
+             SECTION: SETTINGS
+        ──────────────────────────────────── -->
+        <section class="section" id="section-settings" aria-label="Settings">
+            <div class="settings-scroll">
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Language &amp; Output</div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">Language Preference</div>
+                            <div class="setting-desc">Primary language for responses</div>
+                        </div>
+                        <div class="btn-group" id="lang-group" aria-label="Language selection">
+                            <button class="btn-toggle selected" data-pref="lang" data-value="en" id="lang-en">English</button>
+                            <button class="btn-toggle" data-pref="lang" data-value="te" id="lang-te">Telugu</button>
+                            <button class="btn-toggle" data-pref="lang" data-value="hi" id="lang-hi">Hindi</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">Output Mode</div>
+                            <div class="setting-desc">How pipeline results are delivered</div>
+                        </div>
+                        <div class="btn-group" aria-label="Output mode">
+                            <button class="btn-toggle selected" data-pref="output" data-value="text" id="out-text">Text</button>
+                            <button class="btn-toggle" data-pref="output" data-value="audio" id="out-audio">Audio</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Notifications</div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">Pipeline Alerts</div>
+                            <div class="setting-desc">Show a notification when a pipeline completes</div>
+                        </div>
+                        <div class="btn-group" aria-label="Pipeline alerts">
+                            <button class="btn-toggle selected" data-pref="notify_pipeline" data-value="on" id="np-on">On</button>
+                            <button class="btn-toggle" data-pref="notify_pipeline" data-value="off" id="np-off">Off</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">System Health Alerts</div>
+                            <div class="setting-desc">Badge in sidebar when system degrades</div>
+                        </div>
+                        <div class="btn-group" aria-label="Health alerts">
+                            <button class="btn-toggle selected" data-pref="notify_health" data-value="on" id="nh-on">On</button>
+                            <button class="btn-toggle" data-pref="notify_health" data-value="off" id="nh-off">Off</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Connection</div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">API Base URL</div>
+                            <div class="setting-desc">All requests go to this endpoint</div>
+                        </div>
+                        <div class="val-badge" id="api-url">http://127.0.0.1:8000</div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">Agent Poll Interval</div>
+                            <div class="setting-desc">How often agent status refreshes</div>
+                        </div>
+                        <div class="val-badge">10 s</div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">Binding</div>
+                            <div class="setting-desc">Server locked to localhost only</div>
+                        </div>
+                        <div class="val-badge">127.0.0.1</div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Security</div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">CSP Header</div>
+                            <div class="setting-desc">Content-Security-Policy enforced by server</div>
+                        </div>
+                        <div class="val-badge">Active</div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">CSRF Session Token</div>
+                            <div class="setting-desc">Per-session UUID required on POST /api/chat/send</div>
+                        </div>
+                        <div class="val-badge">Active</div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <div class="setting-name">Secure System Backup</div>
+                            <div class="setting-desc">Compile and encrypt all database and raw data logs</div>
+                        </div>
+                        <button id="btn-trigger-backup" style="background: #00d2ff; color: #050508; border: none; padding: 0.5rem 1.25rem; border-radius: 4px; cursor: pointer; font-weight: 700; transition: all 0.2s;" onmouseover="this.style.filter='brightness(1.15)'" onmouseout="this.style.filter='none'">Backup Now</button>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">City Region Mappings</div>
+                    <div style="margin-bottom: 1.5rem; max-height: 250px; overflow-y: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;" id="city-mapping-table">
+                            <thead>
+                                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--text-muted);">
+                                    <th style="padding: 0.5rem 0;">City</th>
+                                    <th style="padding: 0.5rem 0;">Region</th>
+                                    <th style="padding: 0.5rem 0; text-align: right; width: 60px;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="city-mapping-tbody">
+                                <!-- Populated dynamically by script.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; background: rgba(255,255,255,0.02); padding: 1rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                        <input type="text" id="add-city-name" placeholder="City (e.g. guntur)" style="flex: 1; background: #07090e; border: 1px solid rgba(255,255,255,0.15); padding: 0.4rem 0.75rem; border-radius: 4px; color: #fff; font-size: 0.85rem;">
+                        <input type="text" id="add-region-name" placeholder="Region (e.g. andhrapradesh)" style="flex: 1; background: #07090e; border: 1px solid rgba(255,255,255,0.15); padding: 0.4rem 0.75rem; border-radius: 4px; color: #fff; font-size: 0.85rem;">
+                        <button id="btn-add-mapping" style="background: #00d2ff; color: #050508; border: none; padding: 0.4rem 1rem; border-radius: 4px; cursor: pointer; font-weight: 700;" onmouseover="this.style.filter='brightness(1.15)'" onmouseout="this.style.filter='none'">Add</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+    <!-- ══════════════════════════════════════════
+         FIRST RUN SECURITY MODAL
+    ══════════════════════════════════════════ -->
+    <div id="first-run-modal" class="modal" role="dialog" aria-modal="true" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.85); backdrop-filter: blur(8px);">
+        <div class="modal-content" style="background: linear-gradient(135deg, #121824 0%, #0a0d14 100%); margin: 10% auto; padding: 2.5rem; border: 1px solid #00d2ff; width: 80%; max-width: 600px; border-radius: 12px; box-shadow: 0 0 30px rgba(0, 210, 255, 0.2); color: #e2e8f0; font-family: sans-serif; text-align: center; position: relative;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🔑</div>
+            <h2 style="color: #00d2ff; margin-bottom: 1rem; font-size: 1.8rem; font-weight: 700; letter-spacing: 0.5px;">Sovereign Security Key Alert</h2>
+            <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem;">
+                This is the first run of AeroVyu. Below is your 256-bit AES storage encryption key. 
+                Write this down and store it in a secure, offline location. **It is required to recover your data lake!**
+            </p>
+            <div style="background: rgba(0,210,255,0.06); border: 1px dashed rgba(0,210,255,0.3); border-radius: 8px; padding: 1.25rem; font-family: monospace; font-size: 1.1rem; color: #00d2ff; word-break: break-all; margin-bottom: 2rem; user-select: all;" id="recovery-key-display">
+                ----------------------------------------------------------------
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button id="btn-download-key" style="background: rgba(0,210,255,0.12); color: #00d2ff; border: 1px solid #00d2ff; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s;">⬇ Download Key</button>
+                <button id="btn-copy-key" style="background: rgba(0,210,255,0.12); color: #00d2ff; border: 1px solid #00d2ff; padding: 0.75rem 1.5rem; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.2s;">Copy Key</button>
+                <button id="btn-ack-key" style="background: #00d2ff; color: #050508; border: none; padding: 0.75rem 2rem; border-radius: 6px; cursor: pointer; font-weight: 700; transition: all 0.2s;">I Have Saved It Safely</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         BROKEN FEEDS DETAILS MODAL
+    ══════════════════════════════════════════ -->
+    <div id="broken-feeds-modal" class="modal" role="dialog" aria-modal="true" style="display: none; position: fixed; z-index: 1001; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.8); backdrop-filter: blur(5px);">
+        <div class="modal-content" style="background: #121824; margin: 15% auto; padding: 2rem; border: 1px solid #f97316; width: 80%; max-width: 500px; border-radius: 8px; box-shadow: 0 0 20px rgba(249, 115, 22, 0.2); color: #e2e8f0;">
+            <h3 style="color: #f97316; margin-top: 0; margin-bottom: 1rem; font-size: 1.4rem;">⚠️ Broken News Feeds</h3>
+            <div id="broken-feeds-list" style="max-height: 250px; overflow-y: auto; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                <!-- Populated dynamically -->
+            </div>
+            <div style="text-align: right;">
+                <button id="btn-close-broken-feeds" style="background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.2); padding: 0.5rem 1.25rem; border-radius: 4px; cursor: pointer; font-weight: 600;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         PIN AUTH MODAL
+    ══════════════════════════════════════════ -->
+    <div id="pin-modal" role="dialog" aria-modal="true" aria-label="Dashboard PIN" style="display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); backdrop-filter: blur(10px); align-items: center; justify-content: center;">
+        <div style="background: linear-gradient(135deg, #121824 0%, #0a0d14 100%); padding: 2.5rem; border: 1px solid rgba(59,130,246,0.4); border-radius: 12px; width: 320px; text-align: center; box-shadow: 0 0 40px rgba(59,130,246,0.15);">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">🔐</div>
+            <h2 style="color: #f3f4f6; margin-bottom: 0.5rem; font-size: 1.4rem;">Dashboard PIN</h2>
+            <p style="color: #9ca3af; font-size: 0.85rem; margin-bottom: 1.5rem;">Enter your dashboard PIN to continue</p>
+            <input type="password" id="pin-input" placeholder="Enter PIN" maxlength="20"
+                style="width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #f3f4f6; padding: 0.75rem 1rem; border-radius: 6px; font-size: 1rem; text-align: center; letter-spacing: 0.2em; margin-bottom: 0.75rem; outline: none;"
+                onkeydown="if(event.key==='Enter') submitPin()">
+            <div id="pin-error" style="color: #f87171; font-size: 0.8rem; min-height: 1.2em; margin-bottom: 0.75rem;"></div>
+            <button onclick="submitPin()" style="width: 100%; background: #3b82f6; color: white; border: none; padding: 0.75rem; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#2563eb'" onmouseout="this.style.background='#3b82f6'">Unlock</button>
+        </div>
+    </div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
